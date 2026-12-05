@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model VpnServer {
+  id        String   @id @default(uuid())
+  name      String
+  endpoint  String
+  subnet    String   @default("10.8.0.0/24")
+  devices   Device[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Device {
+  id        String       @id @default(uuid())
+  name      String
+  publicKey String       @unique
+  vpnIp     String
+  status    DeviceStatus @default(ACTIVE)
+
+  serverId  String
+  server    VpnServer   @relation(fields: [serverId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([serverId, vpnIp])
+}
+
+enum DeviceStatus {
+  ACTIVE
+  REVOKED
+}
